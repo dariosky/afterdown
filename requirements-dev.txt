@@ -1,0 +1,3 @@
+pytest>=8
+build>=1
+twine>=6

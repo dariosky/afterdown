@@ -115,11 +115,12 @@ def process_dropbox_file(dropbox_client, filemeta,
             # print "Get from torrent to tempfile %s" % temp.name
 
             temp.write(content)
+            temp.flush()
             try:
                 check_output(
                     ["transmission-remote", "-a", temp.name, "--no-start-paused"]
                 )
-            except CalledProcessError as e:
+            except (CalledProcessError, OSError) as e:
                 logger.error(
                     "Error parsing torrent: {error}".format(
                         error=e
@@ -140,7 +141,7 @@ def process_dropbox_file(dropbox_client, filemeta,
             target_path = posixpath.join(dropbox_move_target, filename)
             try:
                 logger.debug("Moving %s to %s" % (source_path, target_path))
-                dropbox_client.files_move(source_path, target_path)
+                dropbox_client.files_move_v2(source_path, target_path)
             except ApiError as e:
                 logger.error(
                     "Error moving dropbox file from {source} to {target}.\n{error_message}".format(

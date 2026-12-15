@@ -17,7 +17,7 @@ from afterdown.core.rss import rss_zooqle_sync
 from afterdown.core.rules import Rule, ApplyResult
 from afterdown.core.utils import recursive_update, dependency_resolver
 
-VERSION = "0.9.93"
+from afterdown import __version__ as VERSION
 FS_ENC = 'UTF-8'
 PROJECT_PATH = os.path.dirname(__file__)
 
@@ -26,8 +26,6 @@ try:
 except ImportError:
     requests = None
 
-print(("AfterDown %s" % VERSION))
-print(("Copyright (C) 2015-%s  Dario Varotto\n" % datetime.date.today().year))
 
 
 class AfterDown(object):
@@ -39,7 +37,7 @@ class AfterDown(object):
         l.addHandler(console_handler)
         # if log_path is defined log also there
         if log_path:
-            log_dir = os.path.dirname(log_path)
+            log_dir = os.path.dirname(os.path.abspath(log_path))
             if not os.path.isdir(log_dir):
                 os.makedirs(log_dir)
             self.file_logger = logging.FileHandler(log_path)
@@ -79,14 +77,14 @@ class AfterDown(object):
         kodi_update_needed = False
         logger = self.logger
 
-        if self.COMMIT:
+        if self.COMMIT or self.DEBUG:
             root = os.path.abspath(self.config['source'])
             assert os.path.isdir(root), "Cannot find the defined source %s" % root
 
             # on walk and on file operations use encoded binary strings
 
             for foldername, dirnames, filenames in os.walk(root.encode('utf-8'),
-                                                           followlinks=True):
+                                                           followlinks=False):
                 foldername = foldername.decode(FS_ENC)
                 logger.debug(foldername[len(root) + 1:] or "/")
                 for filename in filenames:
@@ -125,7 +123,7 @@ class AfterDown(object):
                         if len(rules_by_confidence[max_confidence]) == 1:
                             rule = rules_by_confidence[max_confidence][0]
                             done = rule.apply(candidate, commit=self.COMMIT)
-                            if done.action in (Rule.ACTION_DELETE, Rule.ACTION_MOVE):
+                            if self.COMMIT and done.action in (Rule.ACTION_DELETE, Rule.ACTION_MOVE):
                                 target_file = done.filepath
                                 touched_folder = os.path.dirname(target_file)
                                 self.touched_folders.add(touched_folder)
@@ -166,7 +164,7 @@ class AfterDown(object):
 
             # LATER: Check the file is not in use
             if kodi_update_needed \
-                and self.config.get("kodi", {}).get('requestUpdate', False) \
+                and (self.config.get("kodi") or {}).get('requestUpdate', False) \
                 and self.COMMIT:
                 if not requests:
                     logger.error("Requests is needed to syncronize with Kodi.")
@@ -187,6 +185,7 @@ class AfterDown(object):
                                 params={},
                                 id=1
                             )),
+                            timeout=15,
                         )
                         if response.status_code != 200 or response.json().get('result') != 'OK':
                             logger.error(
@@ -202,12 +201,12 @@ class AfterDown(object):
                         logger.error(kodi_host)
                         logger.error("%s" % e)
 
-            if self.touched_folders and self.deleteEmptyFolders:
+            if self.COMMIT and self.touched_folders and self.deleteEmptyFolders:
                 logger.debug("Touched folders %s", self.touched_folders)
                 self.do_delete_touched_folders()
         if "dropbox" in self.config and self.COMMIT:
             self.dropbox_sync()
-        if "rssfeed" in self.config:
+        if "rssfeed" in self.config and self.COMMIT:
             self.get_rssfeed()
 
         summary = "%s" % counters
@@ -219,7 +218,7 @@ class AfterDown(object):
             self.error_mail_handler.flush()
         if self.report_mail:
             self.report_mail.send()
-        if not self.DEBUG:
+        if self.COMMIT and not self.DEBUG:
             self.knownfiles.save()
         if self.file_logger:
             self.file_logger.close()
@@ -334,7 +333,8 @@ class AfterDown(object):
             folder = self.touched_folders.pop()
             folder_path = os.path.join(root, folder)
             if folder and os.path.isdir(folder_path) \
-                and folder_path.startswith(root) and folder_path != root \
+                and os.path.commonpath([root, os.path.realpath(folder_path)]) == root \
+                and folder_path != root \
                 and not os.listdir(folder_path):
                 try:
                     os.rmdir(folder_path)
@@ -408,7 +408,7 @@ def main():
                         default="rules.json")
     parser.add_argument("--log",
                         help="Specify the log file path (default afterdown.log in current folder)",
-                        default=os.path.join(PROJECT_PATH, "logs", "afterdown.log"))
+                        default="afterdown.log")
     parser.add_argument("--nodropboxsync",
                         help="Disable Dropbox syncronization",
                         default=False,

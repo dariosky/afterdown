@@ -26,11 +26,15 @@ def getSorter(config_filename = 'rules.json'):
 
 
 @pytest.fixture(scope='module')
-def unknownsorter(request):
+def unknownsorter(request, tmp_path_factory):
     global source_folder, target_folder
+    previous_cwd = os.getcwd()
+    sandbox = tmp_path_factory.mktemp('afterdown')
+    shutil.copytree(PLAYGROUND_FOLDER, sandbox / 'fixtures')
+    playground = str(sandbox / 'fixtures')
 
-    ls_file = os.path.join(PLAYGROUND_FOLDER, "ls_many_unknown.txt")
-    source_folder = os.path.join(PLAYGROUND_FOLDER, 'source')
+    ls_file = os.path.join(playground, "ls_many_unknown.txt")
+    source_folder = os.path.join(playground, 'source')
     print("Creating structure from %s" % ls_file)
     lc = LSCreator(
         ls_file=ls_file,
@@ -41,7 +45,7 @@ def unknownsorter(request):
     # now we run the program ...
     # we have the playground ready the rules file with source and target as relative path
     # so change the working path to the playground
-    os.chdir(PLAYGROUND_FOLDER)
+    os.chdir(playground)
     sorter = getSorter()
     sorter.run()
 
@@ -49,12 +53,15 @@ def unknownsorter(request):
 
     # and after all the tests we can delete the target and source folders
     def destroy_fixtures():
+        os.chdir(playground)
         print("Destroying Fixtures")
         shutil.rmtree(source_folder)
         shutil.rmtree(target_folder)
         os.remove(".afterknown")
         if sorter.log_path:
             os.remove(sorter.log_path)
+
+        os.chdir(previous_cwd)
 
     request.addfinalizer(destroy_fixtures)
     return sorter

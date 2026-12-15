@@ -1,18 +1,5 @@
-# testing
-pytest
-
-# for kodi sync
-requests
-
-# for dropbox sync
-dropbox
-
-# python 2to3
-six
-future
-
-# guess the file type
-guessit
-
-# download subtibles
-subliminal
+requests>=2.32,<3
+dropbox>=12,<13
+guessit>=3,<4
+subliminal>=2,<3
+babelfish>=0.6,<1

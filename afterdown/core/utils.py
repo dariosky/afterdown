@@ -1,4 +1,4 @@
-import collections
+from collections.abc import Mapping
 
 from guessit import guessit
 
@@ -8,7 +8,7 @@ def recursive_update(source_dict, updates):
         thanks to the almighty Alex Martelli: http://stackoverflow.com/a/3233356/22136
     """
     for k, v in updates.items():
-        if isinstance(v, collections.Mapping):
+        if isinstance(v, Mapping):
             r = recursive_update(source_dict.get(k, {}), v)
             source_dict[k] = r
         else:

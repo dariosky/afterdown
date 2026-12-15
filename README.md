@@ -1,7 +1,6 @@
 Afterdown
 =========
 
-[![Codacy Badge](https://api.codacy.com/project/badge/Grade/67b2d500b61a476b9bbe4a01726be8f2)](https://www.codacy.com/app/dariosky/afterdown?utm_source=github.com&utm_medium=referral&utm_content=dariosky/afterdown&utm_campaign=badger)
 
 Afterdown takes care of moving files from a source folder to their proper position in a target folder using a set of
 user defined rules.
@@ -12,7 +11,7 @@ files there in their correct position (for example in some Kodi monitored folder
 The set of rules can match the file using simple string matching, regex, filesize, looking file type and are
 user defined and inheritable.
 
-An example configuration file can be found in `tests/playground/rules.json` for all the possible options.
+An example configuration file can be found in `example_rules.json` for all the possible options.
 
 When some rule apply (and we have only have a rule with max confidence) some action can be applyed:
 *ignore the file*, *delete it* or *move it* to target folder subfolder.
@@ -21,6 +20,11 @@ we may want to ask the media center to update the video library when the files a
 
 Quickstart
 ----------
+
+Python 3.11 or newer is required for version 1.0. Install with `pip install afterdown`.
+Use `afterdown --debug -c rules.json` to preview file rules without moving or deleting files.
+Back up important data and review your rules before enabling scheduled execution.
+
 
 1.	Download the repository or clone it with git
 
@@ -33,9 +37,9 @@ Quickstart
 	Save your rules files as *rules.json*. 
 	
 	Note that to send the email, your system should be able to send email,
-	otherwise you can configure something like [Mandrill](http://mandrillapp.com).
+	otherwise you can configure something like [Mandrill](https://mailchimp.com/developer/transactional/).
 	
-3.	Run afterdown.py, use `afterdown -h` to get the options (you can for example,
+3.	Run afterdown, use `afterdown -h` to get the options (you can for example,
 	change the source and destination folder from the command line).
 	
 	If your rules files if different than rules.json, specify the correct name with the

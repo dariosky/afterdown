@@ -10,7 +10,6 @@ from copy import deepcopy
 from xml.etree import ElementTree
 
 import requests
-import six
 
 logger = logging.getLogger("afterdown.rssfeed")
 zooqle_title_matcher = re.compile(
@@ -66,6 +65,7 @@ class Memory(object):
         result = "Memory of %d serie" % len(self.series)
         if self.exact:
             result += "and %d exacts" % len(self.exact)
+        return result
 
     def load(self, known_filename):
         if not os.path.exists(known_filename):
@@ -75,7 +75,7 @@ class Memory(object):
             self.exact = set(obj.pop('_exact', []))
             for known_serie_name, known_serie in obj.items():
                 if known_serie is True:
-                    self.exact.append(known_serie)  # backward compatibility
+                    self.exact.add(known_serie_name)  # backward compatibility
                 else:
                     self.series[known_serie_name] = defaultdict(dict)
                     for season, known_season in known_serie.items():
@@ -118,9 +118,10 @@ class RssParser:
                 rss_string = f.read()
         else:
             logger.info("Retrieving RSS feed: %s" % url)
-            r = requests.get(url)
+            r = requests.get(url, timeout=30)
+            r.raise_for_status()
             rss_string = r.text
-        if not isinstance(rss_string, six.binary_type):
+        if not isinstance(rss_string, bytes):
             rss_string = rss_string.encode('utf8')  # xml should be binary
         xml = ElementTree.fromstring(rss_string)
         items = list(xml.iter('item'))[::-1]  # get the feed from the oldest
@@ -135,6 +136,7 @@ class RssParser:
                     logger.debug("{title} in the RSS is known: {known}".format(
                         title=title, known=known
                     ))
+                    results[title] = None
                     continue
                 url = item.find(zooqlens + 'magnetURI').text.strip()
                 logger.debug('RSS give {title}: {magnet}'.format(title=title,
