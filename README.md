@@ -195,3 +195,22 @@ must have size > 500MB and file extensions in ("avi", "mkv"), you can simplify y
 You can also have multiple inheritance by using the plural version "types" to specify an array of "types" name.
 This apply for many parameters `match:"string"` can be used instead of `matches:["string",...]` when we need only one
 possible match. The same for extension/extensions.
+
+## Development and releases
+
+Run locally with Python 3.11 or newer:
+
+```bash
+python -m pip install -e . -r requirements-dev.txt
+python -m pytest
+python -m build
+python -m twine check --strict dist/*
+```
+
+Pull requests and pushes to master run the same CI checks. The production
+workflow publishes the validated artifacts to PyPI using Trusted Publishing
+only when the version in `afterdown/__init__.py` is a new stable version.
+Existing versions are skipped. Update that version and HISTORY.md before
+merging a release. Configure the PyPI publisher for owner dariosky,
+repository afterdown, workflow publish.yml and environment pypi; restrict
+the GitHub pypi environment to master. No API token is required.
