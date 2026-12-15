@@ -1,5 +1,5 @@
 requests>=2.32,<3
 dropbox>=12,<13
-guessit>=3,<4
+guessit>=3,<5
 subliminal>=2,<3
 babelfish>=0.6,<1
