@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "afterdown"
+dynamic = ["version", "dependencies"]
+description = "Automate the organization of your downloads."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "GPL-2.0-only"
+license-files = ["LICENSE.txt"]
+authors = [{name = "Dario Varotto", email = "dario.varotto@gmail.com"}]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+
+[project.urls]
+Repository = "https://github.com/dariosky/afterdown"
+
+[project.scripts]
+afterdown = "afterdown.__main__:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "afterdown.__version__"}
+dependencies = {file = ["requirements.txt"]}
+
+[tool.setuptools.packages.find]
+include = ["afterdown*"]
+exclude = ["afterdown.tests*"]
+
+[tool.setuptools.package-data]
+"afterdown.core.email" = ["assets/*.png", "assets/*.svg"]

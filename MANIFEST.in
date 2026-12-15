@@ -1,0 +1,2 @@
+include README.md LICENSE.txt HISTORY.md requirements.txt example_rules.json
+recursive-include afterdown/core/email/assets *.png *.svg

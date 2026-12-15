@@ -7,7 +7,6 @@ import shutil
 from collections import defaultdict
 
 from afterdown.core.utils import guessit_video_type, guessit_video_title
-from subliminal.core import save_subtitles
 
 try:
     from html import escape
@@ -326,9 +325,9 @@ class Rule(object):
             result['target_fullpath'] = full_target_path
             result['target_filepath'] = full_target_path[len(self.config['target']) + 1:]
 
-            if self.downloadSubtitles:
+            if self.downloadSubtitles and commit:
                 filename = os.path.basename(result['target_fullpath'])
-                from subliminal import download_best_subtitles, Video
+                from subliminal import download_best_subtitles, save_subtitles, Video
                 from babelfish import Language
                 print("Scanning subtitles for {filename} in {languages}".format(
                     filename=filename, languages=self.downloadSubtitles
